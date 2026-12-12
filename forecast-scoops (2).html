@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Forecast Scoops</title>
+<meta name="claude:search" content="An ice-cream shop site where every flavour is a weather forecast. Six rotating 3D cones with syrup ribbons and simulated live weather swap through melting liquid wipes, a scroll factory rolls a waffle cone with circle reveals, and a build-a-cone builder stacks scoops, drizzle and toppings.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=DM+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff1c9;--ink:#2a1a12;--card:#ffffffb8;--acc:#ff6b1a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+html{scroll-padding-top:env(safe-area-inset-top,0px);scroll-behavior:smooth}
+body{overflow-x:clip}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans',system-ui,sans-serif;transition:background .1s}
+@media (prefers-color-scheme:dark){body.dk{filter:none}}
+h1,h2,h3{font-family:'Fraunces',Georgia,serif;margin:0;line-height:.95}
+section{padding:56px 6vw}
+.hero{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:center;min-height:92vh}
+.hero h1{font-size:clamp(44px,8vw,110px);font-weight:800;letter-spacing:-.03em}
+.tag{font-weight:600;letter-spacing:.14em;text-transform:uppercase;font-size:12px;opacity:.7}
+.wx{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}
+.wx div{background:var(--card);border-radius:14px;padding:10px 14px;font-size:14px}
+.wx b{display:block;font-size:22px;font-family:'Fraunces',serif}
+#cv{width:100%;aspect-ratio:1/1.1;max-height:80vh}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--ink);background:transparent;color:var(--ink);border-radius:99px;padding:8px 14px;font:600 14px 'DM Sans',sans-serif;cursor:pointer}
+.chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+#wipe{position:fixed;inset:0;z-index:50;pointer-events:none;display:flex}
+#wipe i{flex:1;transform:scaleY(0);transform-origin:top;border-radius:0 0 40px 40px;transition:transform .55s cubic-bezier(.6,0,.3,1)}
+#wipe i.on{transform:scaleY(1)}
+#wipe i.off{transform-origin:bottom;transform:scaleY(0);border-radius:40px 40px 0 0}
+.factory{height:340vh;position:relative;padding:0}
+.stick{position:sticky;top:0;height:100vh;display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:20px;padding:0 6vw;overflow:hidden}
+.panel{position:absolute;inset:0;clip-path:circle(0% at 50% 60%);transition:clip-path .9s cubic-bezier(.5,0,.2,1);z-index:0}
+.panel.on{clip-path:circle(150% at 50% 60%)}
+.stick>*{position:relative;z-index:1}
+.steps h2{font-size:clamp(34px,5vw,64px)}
+.steps p{max-width:34ch;font-size:18px}
+.wafer{width:min(340px,70vw);aspect-ratio:1;margin:auto;background:repeating-linear-gradient(45deg,#d9a05b 0 10px,#c28640 10px 14px),repeating-linear-gradient(-45deg,#0000 0 10px,#8a5a22 10px 12px);background-blend-mode:multiply;filter:drop-shadow(0 18px 18px #0004)}
+.dots{display:flex;gap:6px;margin-top:16px}.dots span{width:26px;height:6px;border-radius:9px;background:currentColor;opacity:.25}.dots span.on{opacity:1}
+.build{display:grid;grid-template-columns:1fr 1.1fr;gap:28px;align-items:start}
+.build h2{font-size:clamp(34px,5vw,60px);margin-bottom:12px}
+.grp{margin:16px 0}.grp h3{font-size:18px;margin-bottom:8px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid transparent;cursor:pointer;padding:0}
+.sw[aria-pressed=true]{border-color:var(--ink)}
+.stage{background:var(--card);border-radius:28px;padding:16px;text-align:center}
+.stage svg{width:100%;max-height:560px}
+.stage p{margin:6px 0 0;font:700 20px 'Fraunces',serif}
+footer{padding:40px 6vw 100px;opacity:.75;font-size:14px;line-height:1.8}footer a{color:inherit;font-weight:700}
+.top{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 6vw;background:var(--bg);color:#2a1a12;font:800 22px 'Fraunces',Georgia,serif}.top span{display:flex;gap:12px;align-items:center}.top a{color:#2a1a12;font:700 16px 'DM Sans',sans-serif;text-decoration:none}.top .chip{border-color:#2a1a12;color:#2a1a12}.top .chip[aria-pressed=true]{background:#2a1a12;color:#fff;border-color:#2a1a12}
+.bar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100% - 24px);bottom:calc(12px + env(safe-area-inset-bottom,0px));z-index:9999;display:flex;gap:12px;align-items:center;background:#2a1a12;color:#fff;border-radius:99px;padding:8px 8px 8px 18px;box-shadow:0 10px 30px #0004;font-weight:600;white-space:nowrap}.bar a{color:#fff;text-decoration:none}
+body{padding-top:58px}
+.tn{position:fixed;top:0;left:0;right:0;z-index:45;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:calc(10px + env(safe-area-inset-top,0px)) 4vw 10px;background:#2a1a12;color:#fff;font-weight:600;box-shadow:0 4px 18px #0004}.tn a{color:#fff;text-decoration:none;padding:4px 6px}.tn nav{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.tn .chip{border-color:#fff;color:#fff;padding:6px 12px}.tn .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+.h2s{font-size:clamp(34px,5vw,60px);margin:6px 0 14px}
+.ab{display:grid;grid-template-columns:1.2fr 1fr;gap:24px;align-items:center}.ab p{font-size:18px;line-height:1.6;margin:0}.facts{display:grid;gap:10px}.facts div{background:var(--card);border-radius:18px;padding:14px;font-size:15px}.facts b{display:block;font:800 26px 'Fraunces',serif}
+.cg{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:16px}.cc{background:var(--card);border-radius:20px;padding:18px;font-size:16px;line-height:1.6}.cc b{display:block;font:800 20px 'Fraunces',serif;margin-bottom:4px}.cc a{color:inherit;font-weight:700}.cf{display:grid;gap:10px;max-width:520px}.cf input,.cf textarea{font:16px 'DM Sans',sans-serif;padding:12px;border-radius:12px;border:2px solid #2a1a12;background:#fff;color:#2a1a12}
+@media (max-width:760px){.ab{grid-template-columns:1fr}.tn .brand{display:none}}.bar .chip{border-color:#fff;color:#fff}.bar .chip[aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
+@media (max-width:760px){.hero,.stick,.build{grid-template-columns:1fr}.stick{align-content:center}.wafer{width:200px}}
+.blobs{position:fixed;inset:0;z-index:-1;overflow:hidden}.blobs i{position:absolute;width:55vmax;height:55vmax;border-radius:50%;filter:blur(70px);opacity:.5;background:var(--acc);animation:fl 14s ease-in-out infinite alternate;transition:background 1s}.blobs i:nth-child(1){top:-15vmax;left:-10vmax}.blobs i:nth-child(2){bottom:-20vmax;right:-10vmax;animation-delay:-5s;filter:blur(80px) hue-rotate(60deg)}.blobs i:nth-child(3){top:30vh;left:35vw;width:30vmax;height:30vmax;animation-delay:-9s;filter:blur(60px) hue-rotate(-50deg)}@keyframes fl{to{transform:translate(8vw,6vh) scale(1.2)}}
+.hero>#fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+.hero h1{background:linear-gradient(90deg,var(--ink),var(--acc),#ff4d9d,var(--ink));background-size:250%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:sh 7s linear infinite}@keyframes sh{to{background-position:250% 0}}
+.mt{display:grid;gap:7px;margin:14px 0 18px;max-width:340px}.mt div{display:grid;grid-template-columns:70px 1fr;align-items:center;font-size:13px;font-weight:600}.mt s{display:block;height:9px;border-radius:9px;background:#0002;overflow:hidden;text-decoration:none}.mt u{display:block;height:100%;border-radius:9px;background:linear-gradient(90deg,var(--acc),#ffd60a);text-decoration:none}
+.mq{overflow:hidden;white-space:nowrap;background:linear-gradient(90deg,#ff6b1a,#ff4d9d,#7b5cff,#2ec4b6,#ffb627);color:#fff;padding:14px 0;transform:rotate(-1.5deg);margin:24px -3vw;font:800 26px 'Fraunces',Georgia,serif;box-shadow:0 8px 24px #0003}.mq span{display:inline-block;animation:mq 30s linear infinite}@keyframes mq{to{transform:translateX(-50%)}}
+.rc{display:none;margin-top:14px;background:#fffdf6;color:#2a1a12;border-radius:6px;padding:16px;font:13px/1.7 ui-monospace,Menlo,monospace;max-width:340px;box-shadow:0 10px 24px #0003;transform:rotate(1.5deg)}
+.stage{background:linear-gradient(160deg,var(--card),#ffffff55);box-shadow:0 20px 50px #0002}
+.ck{display:none;position:fixed;inset:0;z-index:70;background:var(--bg);overflow:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}.ckh{display:flex;justify-content:space-between;align-items:center;padding:16px 6vw;font:800 22px 'Fraunces',serif}.stp{display:flex;gap:8px;padding:0 6vw;flex-wrap:wrap}.stp span{padding:6px 12px;border-radius:99px;background:#0001;font-size:13px;font-weight:600}.stp .on{background:var(--acc);color:#fff}.ckb{max-width:640px;margin:0 auto;padding:24px 6vw 60px;display:grid;gap:14px}.ckb h2{font-size:42px}.ckb label{display:grid;gap:6px;font-weight:600;font-size:14px}.ckb input,.ckb textarea{font:16px 'DM Sans',sans-serif;padding:12px;border-radius:12px;border:2px solid #0003;background:#fffc;color:#2a1a12}.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.ckrow{display:flex;gap:16px;align-items:center;background:var(--card);border-radius:20px;padding:12px}.demo{background:#fff3c4;color:#5a4300;padding:10px 12px;border-radius:12px;font-size:13px;margin:0}.sum{background:var(--card);border-radius:16px;padding:14px;line-height:1.8}.nav{display:flex;gap:10px;justify-content:flex-end}.dlv{background:#d9f7e4;color:#0b4a24;padding:12px 14px;border-radius:14px;font-weight:600;margin:0}
+.ckrow .sel{flex:1;background:none;padding:0}.sel{display:grid;gap:6px;background:var(--card);border-radius:16px;padding:14px}.sel div{display:flex;justify-content:space-between;gap:12px;font-size:15px}.sel b{text-align:right}
+.pc{display:flex;gap:12px;align-items:center;border:2px solid #0003;border-radius:16px;padding:14px;background:var(--card);cursor:pointer;font:600 16px 'DM Sans',sans-serif;text-align:left;width:100%;color:var(--ink)}.pc[aria-pressed=true]{border-color:var(--acc);box-shadow:0 0 0 3px var(--acc)}.pc small{display:block;font-weight:400;opacity:.7}
+.road{position:relative;height:64px;border-bottom:4px dashed #0004;overflow:hidden}.scoot{position:absolute;bottom:4px;left:-60px;font-size:44px;transform:scaleX(-1);animation:ride 5s linear infinite}@keyframes ride{to{left:105%}}
+.trk{display:grid;gap:10px;padding:0;margin:0;list-style:none}.trk li{display:flex;gap:10px;align-items:center;font-weight:600}.trk i{width:28px;height:28px;border-radius:50%;background:#0002;display:grid;place-items:center;font-style:normal;font-size:14px}.trk .ok i{background:#34c759;color:#fff}.trk .now i{background:var(--acc);animation:pl 1.2s infinite}@keyframes pl{50%{transform:scale(1.2)}}
+.ck{--ink:#111;--card:#fff;color:#111;color-scheme:light;font-size:17px;line-height:1.5}
+.ck .ckh{font-size:24px;color:#111}
+.ck .stp span{background:#fff;color:#111;border:2px solid #111;font-size:14px;font-weight:700}
+.ck .stp .on{background:#111;color:#fff}
+.ck h2{color:#111;font-size:clamp(32px,6vw,46px)}
+.ck h3{color:#111;font-size:22px;margin:6px 0}
+.ck .ckb label{color:#111;font-size:16px;font-weight:700}
+.ck .ckb input,.ck .ckb textarea{background:#fff;color:#111;border:2px solid #111;font-size:17px}
+.ck .ckb input::placeholder,.ck .ckb textarea::placeholder{color:#6b6b6b}
+.ck .ckrow,.ck .sel,.ck .sum{background:#fff;color:#111;border:2px solid #111;border-radius:16px}
+.ck .ckrow .sel{border:0}
+.ck .sum{font-size:17px;line-height:1.8;padding:14px}
+.ck .sel div{font-size:16px}.ck .sel div b{color:#111}
+.ck .chip{border-color:#111;color:#111;background:#fff;font-size:16px}
+.ck .chip[aria-pressed=true]{background:#111;border-color:#111;color:#fff}
+.ck .pc{background:#fff;border:2px solid #111;color:#111;font-size:18px}
+.ck .pc small{font-size:14px;opacity:1;color:#444}
+.ck .pc[aria-pressed=true]{background:#fff6d6;box-shadow:0 0 0 4px #111}
+.ck .demo{background:#fff3c4;color:#4a3800;font-size:15px;border:2px solid #e0b400}
+.ck .dlv{background:#d9f7e4;color:#063d1d;font-size:17px;border:2px solid #34c759}
+.ck .trk li{color:#111;font-size:18px}
+.ck a{color:#0b4fd1;font-weight:700}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div id="wipe" aria-hidden="true"></div>
+<div class="blobs" aria-hidden="true"><i></i><i></i><i></i></div>
+<div class="ck" id="ck" role="dialog" aria-modal="true" aria-label="Checkout"></div>
+<header class="tn"><a class="brand" href="#top">🍦 Forecast Scoops</a><nav><a href="#about">About us</a><a href="#contact">Contact</a><a href="tel:+919043958064">📞 Call</a><button class="chip" aria-pressed="true" onclick="buyNow()">⚡ Buy now</button></nav></header>
+
+<header class="top"><b>🍦 Forecast Scoops</b><span><a href="tel:+919043958064">📞 +91 90439 58064</a><button class="chip" aria-pressed="true" onclick="buyNow()">⚡ Buy now</button></span></header>
+<section class="hero" id="top">
+  <div>
+    <div class="tag">Forecast Scoops · today’s flavours</div>
+    <h1 id="fn">Sunny Mango</h1>
+    <p id="fnote" style="font-size:19px;max-width:36ch"></p>
+    <div class="wx"><div>Sky<b id="w1"></b></div><div>Temp<b id="w2"></b></div><div>Feed<b id="w3">simulated</b></div></div>
+    <div class="chips" id="vt" role="group" aria-label="Serve it as" style="margin-bottom:12px"></div>
+    <div class="mt" id="mt"></div>
+    <div class="chips" id="chips" role="group" aria-label="Choose a forecast flavour"></div>
+  </div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <canvas id="cv" aria-label="Rotating 3D ice-cream cone"></canvas>
+</section>
+
+<div class="mq" aria-hidden="true"><span id="mqs"></span></div>
+<section class="factory" id="factory">
+  <div class="stick">
+    <div class="panel" data-i="0" style="background:#ffd28a"></div>
+    <div class="panel" data-i="1" style="background:#f5b86b"></div>
+    <div class="panel" data-i="2" style="background:#e89a4a"></div>
+    <div class="panel" data-i="3" style="background:#c87832"></div>
+    <div class="steps">
+      <div class="tag">The cone factory</div>
+      <h2 id="sh">Bake the wafer</h2>
+      <p id="sp">Batter hits the hot plate and spreads into a golden waffle disc.</p>
+      <div class="dots" id="dots"><span></span><span></span><span></span><span></span></div>
+    </div>
+    <div><div class="wafer" id="wafer"></div></div>
+  </div>
+</section>
+
+<section>
+  <div class="build">
+    <div>
+      <div class="tag">Build-a-cone</div>
+      <h2>Stack your own forecast</h2>
+      <div class="grp"><h3>Choose your style</h3><div class="chips" id="by"></div></div>
+      <div class="grp"><h3>Scoops (up to 3)</h3><div class="chips" id="bs"></div></div>
+      <div class="grp"><h3>Drizzle</h3><div class="chips" id="bd"></div></div>
+      <div class="grp"><h3>Toppings</h3><div class="chips" id="bt"></div></div>
+      <div class="grp"><h3>Seasonings</h3><div class="chips" id="bz"></div></div>
+      <button class="chip" id="clr">Clear cone</button> <button class="chip" id="rnd">🎲 Surprise me</button> <button class="chip" id="ord">🧾 Order</button>
+      <div class="rc" id="rc"></div>
+    </div>
+    <div class="stage"><svg id="bsvg" viewBox="0 0 300 430" role="img" aria-label="Your cone"></svg><p id="bname"></p></div>
+  </div>
+</section>
+<section id="about"><div class="tag">About us</div><h2 class="h2s">Ice cream with a forecast</h2><div class="ab"><p>Forecast Scoops is a small ice-cream shop with one idea: every flavour matches a kind of weather. Sunny mango for clear skies, pistachio for monsoon rain, blackberry for a storm. We make our flavours in small batches, pack every order fresh, and bring it to your home quickly.</p><div class="facts"><div><b>10 flavours</b>One for every kind of sky</div><div><b>6 ways to enjoy</b>Cone, cup, bowl, stick, sandwich or sundae</div><div><b>Home delivery</b>Fresh to your door, usually in about 25 minutes</div></div></div></section>
+<section id="contact"><div class="tag">Contact us</div><h2 class="h2s">Say hello</h2><div class="cg"><div class="cc"><b>📞 Call us</b><a href="tel:+919043958064">+91 90439 58064</a></div><div class="cc"><b>💬 WhatsApp</b><a href="https://wa.me/919043958064" target="_blank" rel="noopener">Chat with us</a></div><div class="cc"><b>✉️ Email</b><a href="mailto:hello@forecastscoops.example">hello@forecastscoops.example</a></div><div class="cc"><b>📍 Visit us</b>12 Beach Road, Chennai 600001<br>Open daily, 11 am to 11 pm</div></div><div class="cf"><input id="wn" placeholder="Your name" autocomplete="name"><textarea id="wm" rows="3" placeholder="Your message"></textarea><button class="chip" aria-pressed="true" onclick="sendWA()">Send on WhatsApp</button></div></section>
+<footer><b>Contact us</b><br>Call or WhatsApp: <a href="tel:+919043958064">+91 90439 58064</a><br>Open daily, 11 am to 11 pm<br>Weather readings on this page are simulated for demo purposes.</footer>
+<div class="bar"><a href="tel:+919043958064">📞 +91 90439 58064</a><button class="chip" aria-pressed="true" onclick="buyNow()">⚡ Buy now</button></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const F=[
+{n:'Sunny Mango',w:'Clear skies',t:34,c:'#ffb627',s:'#ff6b1a',bg:'#fff1c9',note:'Bright, sticky and a little too hot to handle.'},
+{n:'Monsoon Pistachio',w:'Heavy rain',t:27,c:'#9ad17a',s:'#2e7d4f',bg:'#e2f3d6',note:'Cool green, rolling in with a salted-nut downpour.'},
+{n:'Fog Vanilla Bean',w:'Dense fog',t:12,c:'#f5ecd6',s:'#c9a66b',bg:'#ece7dd',note:'Soft edges, slow mornings, warm caramel ribbon.'},
+{n:'Thunder Blackberry',w:'Thunderstorm',t:22,c:'#6a45a0',s:'#2b1450',bg:'#dccdf0',note:'Dark, jammy, with a crackle of sour berry.'},
+{n:'Snowfall Coconut',w:'Light snow',t:-2,c:'#f4fbff',s:'#8ecae6',bg:'#dff1fb',note:'Fluffy coconut flakes under a blue-ice syrup.'},
+{n:'Rosé Dusk',w:'Pink sunset',t:19,c:'#ff8fab',s:'#c9184a',bg:'#ffdce6',note:'Rose and raspberry, golden-hour sweet.'},
+{n:'Heatwave Chilli-Lime',w:'Heat haze',t:41,c:'#b5e61d',s:'#ff3b30',bg:'#f3ffc9',note:'Zesty lime sorbet with a slow chilli burn.'},
+{n:'Aurora Blueberry',w:'Aurora night',t:-8,c:'#5aa9ff',s:'#3ddc97',bg:'#d6e8ff',note:'Icy blueberry ribbons lit up in northern green.'},
+{n:'Drizzle Chai',w:'Light drizzle',t:16,c:'#d9a066',s:'#8c4a1f',bg:'#f4e3cf',note:'Spiced masala chai on a grey, cosy afternoon.'},
+{n:'Hailstorm Mint Choc',w:'Hail',t:5,c:'#7fe0c8',s:'#3b2a20',bg:'#d8f5ee',note:'Cool mint with a rattle of chocolate hail.'}];
+const $=id=>document.getElementById(id);
+let cur=0,busy=false;
+// chips
+F.forEach((f,i)=>{const b=document.createElement('button');b.className='chip';b.textContent=f.n;b.onclick=()=>go(i);b.setAttribute('aria-pressed',i==0);$('chips').appendChild(b)});
+// wipe columns
+const wp=$('wipe');for(let i=0;i<12;i++){const c=document.createElement('i');wp.appendChild(c)}
+const cols=[...wp.children];
+function go(i){
+  if(busy||i===cur)return;busy=true;const f=F[i];
+  cols.forEach((c,k)=>{c.className='';c.style.background=f.c;c.style.transitionDelay=(Math.random()*.35)+'s'});
+  void wp.offsetWidth;cols.forEach(c=>c.classList.add('on'));
+  setTimeout(()=>{show(i);confetti();cols.forEach(c=>{c.style.transitionDelay=(Math.random()*.3)+'s';c.classList.remove('on');c.classList.add('off')});
+    setTimeout(()=>{cols.forEach(c=>{c.className='';c.style.transitionDelay='0s'});busy=false},1000)},900);
+}
+function show(i){cur=i;const f=F[i];$('fn').textContent=f.n;$('fnote').textContent=f.note;$('w1').textContent=(D?D[i].e+' ':'')+f.w;
+  document.documentElement.style.setProperty('--bg',f.bg);document.documentElement.style.setProperty('--acc',f.s);
+  [...$('chips').children].forEach((b,k)=>b.setAttribute('aria-pressed',k==i));if(D)meters(i);makeCone(f)}
+setInterval(()=>{const f=F[cur];$('w2').textContent=(f.t+Math.sin(Date.now()/4000)*1.5).toFixed(1)+'°C'},500);
+
+// three
+const cv=$('cv');let R;try{R=new THREE.WebGLRenderer({canvas:cv,alpha:true,antialias:true})}catch(e){R={setSize(){},setPixelRatio(){},render(){}}}
+const S=new THREE.Scene(),cam=new THREE.PerspectiveCamera(35,1,.1,50);cam.position.set(0,.6,7.5);cam.lookAt(0,.3,0);
+S.add(new THREE.AmbientLight(0xffffff,.8));const dl=new THREE.DirectionalLight(0xffffff,.9);dl.position.set(3,5,4);S.add(dl);
+const G=new THREE.Group();S.add(G);let cone=null,mx=0;
+function makeCone(f){
+  if(cone)G.remove(cone);cone=new THREE.Group();
+  const co_=0;let co;if(VT==1){co=new THREE.Mesh(new THREE.CylinderGeometry(1,.7,1.6,32),new THREE.MeshStandardMaterial({color:new THREE.Color(f.s),roughness:.5}));co.position.y=.45}
+  else if(VT==2){co=new THREE.Mesh(new THREE.SphereGeometry(1.15,32,16,0,6.3,1.57,1.57),new THREE.MeshStandardMaterial({color:0xd9a05b,roughness:.8,side:THREE.DoubleSide}));co.position.y=1.15}
+  else if(VT==3){co=new THREE.Mesh(new THREE.BoxGeometry(.22,2.2,.08),new THREE.MeshStandardMaterial({color:0xe0b070}));co.position.y=-.1}
+  else{co=new THREE.Mesh(new THREE.ConeGeometry(.85,2.5,32),new THREE.MeshStandardMaterial({color:0xd9a05b,roughness:.8}));co.rotation.x=Math.PI}
+  cone.add(co);
+  const m=new THREE.MeshStandardMaterial({color:f.c,roughness:.35});
+  const sc=new THREE.Mesh(new THREE.SphereGeometry(1,40,32),m);sc.position.y=1.45;cone.add(sc);
+  const sk=new THREE.Mesh(new THREE.TorusGeometry(.92,.14,16,40),m);sk.rotation.x=Math.PI/2;sk.position.y=1.28;cone.add(sk);
+  const pts=[];for(let k=0;k<=80;k++){const t=k/80,dy=.92-t*1.45,r=Math.sqrt(Math.max(.0,1-dy*dy))+.04,a=t*Math.PI*5;pts.push(new THREE.Vector3(Math.cos(a)*r,1.45+dy,Math.sin(a)*r))}
+  cone.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),120,.07,8),new THREE.MeshStandardMaterial({color:f.s,roughness:.2})));
+  if(f.t>15){const cl=['#ff4d6d','#4cc9f0','#ffd60a','#7bd389','#ffffff'];for(let k=0;k<46;k++){const u=Math.random(),a=Math.random()*6.28,r=Math.sqrt(1-u*u)*1.03,sp=new THREE.Mesh(new THREE.BoxGeometry(.14,.045,.045),new THREE.MeshStandardMaterial({color:cl[k%5]}));sp.position.set(Math.cos(a)*r,1.45+u*1.02,Math.sin(a)*r);sp.rotation.set(Math.random()*3,Math.random()*3,Math.random()*3);cone.add(sp)}}
+  const ch=new THREE.Mesh(new THREE.SphereGeometry(.17,16,16),new THREE.MeshStandardMaterial({color:0xd3112f,roughness:.2}));ch.position.y=2.55;cone.add(ch);
+  const ha=new THREE.Mesh(new THREE.TorusGeometry(1.9,.025,8,80),new THREE.MeshBasicMaterial({color:f.s}));ha.rotation.x=1.2;ha.position.y=.6;cone.add(ha);
+  for(let k=0;k<5;k++){const a=k*1.3+.4,d=new THREE.Mesh(new THREE.SphereGeometry(.09,12,12),new THREE.MeshStandardMaterial({color:f.s,roughness:.2}));d.scale.y=2.2;d.position.set(Math.cos(a)*1.05,1.0-(k%2)*.12,Math.sin(a)*1.05);cone.add(d)}
+  G.add(cone)}
+function size(){const w=cv.clientWidth,h=cv.clientHeight;R.setSize(w,h,false);R.setPixelRatio(Math.min(devicePixelRatio,2));cam.aspect=w/h;cam.updateProjectionMatrix()}
+new ResizeObserver(size).observe(cv);size();
+addEventListener('pointermove',e=>{mx=(e.clientX/innerWidth-.5)*.6});
+(function loop(t){G.rotation.y+=.012;G.rotation.z=Math.sin(t/900)*.05+mx*.3;G.position.y=Math.sin(t/700)*.08;R.render(S,cam);requestAnimationFrame(loop)})(0);
+show(0);
+
+// factory
+const steps=[['Bake the wafer','Batter hits the hot plate and spreads into a golden waffle disc.'],['Roll it','The disc is lifted and wound tight around a steel cone mould.'],['Press the seam','A hot press fuses the edge so the cone never leaks.'],['Dip & dry','A chocolate-lined dip keeps it crisp under a heavy scoop.']];
+const pan=[...document.querySelectorAll('.panel')],dots=[...$('dots').children],wf=$('wafer');
+const circ=[...Array(8)].map((_,i)=>[50+50*Math.cos(i*Math.PI/4-Math.PI/2),50+50*Math.sin(i*Math.PI/4-Math.PI/2)]);
+const tri=[[50,0],[95,2],[77,35],[66,68],[50,100],[34,68],[23,35],[5,2]];
+function upd(){const fa=$('factory'),r=fa.getBoundingClientRect(),p=Math.min(1,Math.max(0,-r.top/(r.height-innerHeight)));
+  const k=Math.min(3,Math.floor(p*4));pan.forEach((x,i)=>x.classList.toggle('on',i<=k||p>0&&i==0));dots.forEach((d,i)=>d.classList.toggle('on',i<=k));
+  $('sh').textContent=steps[k][0];$('sp').textContent=steps[k][1];
+  const e=Math.min(1,Math.max(0,(p-.2)/.5)),pts=circ.map((c,i)=>(c[0]+(tri[i][0]-c[0])*e).toFixed(1)+'% '+(c[1]+(tri[i][1]-c[1])*e).toFixed(1)+'%').join(',');
+  wf.style.clipPath='polygon('+pts+')';wf.style.transform='rotate('+(p<.7?e*-14:-14)+'deg) scale('+(1-e*.1)+')'}
+addEventListener('scroll',upd,{passive:true});upd();
+
+// builder
+const SY=[['Caramel','#c9822b'],['Chocolate','#4a2a1a'],['Strawberry','#e63860'],['Mint','#37b79a']];
+const TP=['Sprinkles','Cherry','Nuts','Stars','Marshmallow','Wafer stick','Choc chips','Gummy bears','Coconut flakes'];const SZ=[['Sea salt','#ffffff'],['Chilli-lime','#ff3b30'],['Cinnamon','#a0522d'],['Matcha dust','#6dbd45'],['Black pepper','#222222']];
+let B={s:[],d:null,t:new Set(),z:new Set(),ty:0};chipRow($('bz'),SZ.map(s=>s[0]),(i,b)=>{B.z.has(i)?B.z.delete(i):B.z.add(i);b.setAttribute('aria-pressed',B.z.has(i));draw()});
+function chipRow(el,items,fn,sw){items.forEach((it,i)=>{const b=document.createElement('button');if(sw){b.className='sw';b.style.background=it[1];b.title=it[0];b.setAttribute('aria-label',it[0]);}else{b.className='chip';b.textContent=it.n||it}b.onclick=()=>fn(i,b);el.appendChild(b)})}
+chipRow($('bs'),F,i=>{if(B.s.length<3)B.s.push(i);draw()});
+chipRow($('bd'),SY,(i,b)=>{B.d=B.d===i?null:i;[...$('bd').children].forEach((x,k)=>x.setAttribute('aria-pressed',B.d===k));draw()},true);
+chipRow($('bt'),TP,(i,b)=>{B.t.has(i)?B.t.delete(i):B.t.add(i);b.setAttribute('aria-pressed',B.t.has(i));draw()});
+$('clr').onclick=()=>{B={s:[],d:null,t:new Set(),z:new Set(),ty:B.ty};document.querySelectorAll('#bd [aria-pressed],#bt [aria-pressed],#bz [aria-pressed]').forEach(b=>b.setAttribute('aria-pressed',false));draw()};
+function draw(){
+  let h=B.ty==0?'<polygon points="92,235 208,235 150,420" fill="#d9a05b"/>':baseSvg();
+  if(!B.ty)for(let k=0;k<6;k++)h+=`<line x1="${100+k*8}" y1="${240+k*8}" x2="${200-k*8}" y2="${240+k*8}" stroke="#8a5a22" stroke-width="2" opacity=".6"/>`;
+  const n=B.s.length,ty=B.ty;
+  if(ty==3&&n)h+=`<clipPath id="sc"><rect x="100" y="60" width="100" height="280" rx="45"/></clipPath><g clip-path="url(#sc)">${B.s.map((fi,k)=>`<rect x="100" y="${60+k*280/n}" width="100" height="${280/n+1}" fill="${F[fi].c}"/>`).join('')}</g><rect x="100" y="60" width="100" height="280" rx="45" fill="none" stroke="#0002" stroke-width="2"/>`;
+  if(ty==4){B.s.forEach((fi,k)=>{h+=`<rect x="86" y="${256-k*44}" width="128" height="44" rx="16" fill="${F[fi].c}" stroke="#0002" stroke-width="2"/>`});if(n)h+=`<rect x="80" y="${264-n*44}" width="140" height="36" rx="14" fill="#6b3f26"/>`}
+  B.s.forEach((fi,k)=>{if(ty==3||ty==4)return;const cy=205-k*58;h+=`<circle cx="150" cy="${cy}" r="${58-k*2}" fill="${F[fi].c}" stroke="#0002" stroke-width="2"/>`});
+  const top=ty==3?100:ty==4?294-n*44:205-(n-1)*58;
+  if(n&&B.d!==null){const y=top-22;h+=`<path d="M100 ${y} q12 28 25 0 t25 6 t25 -4 t25 2 v14 q-6 20 -12 0 q-8 30 -16 0 q-10 22 -18 0 q-10 26 -20 0 q-10 12 -9 0z" fill="${SY[B.d][1]}"/>`}
+  if(n){let rs=7;const rnd=()=>(rs=(rs*9301+49297)%233280)/233280;
+    if(B.t.has(0))for(let k=0;k<26;k++){const a=rnd()*Math.PI,r=rnd()*44;h+=`<rect x="${150-Math.cos(a)*r}" y="${top-12-Math.sin(a)*r*.9}" width="9" height="3" rx="1.5" fill="${['#ff4d6d','#4cc9f0','#ffd60a','#7bd389'][k%4]}" transform="rotate(${k*37} ${150-Math.cos(a)*r} ${top-12-Math.sin(a)*r*.9})"/>`}
+    if(B.t.has(2))for(let k=0;k<9;k++){const a=rnd()*Math.PI,r=rnd()*42;h+=`<ellipse cx="${150-Math.cos(a)*r}" cy="${top-4-Math.sin(a)*r*.8}" rx="7" ry="4" fill="#9a6a3a"/>`}
+    if(B.t.has(1))h+=`<path d="M150 ${top-66} q14 -26 26 -30" stroke="#3a7a2a" stroke-width="3" fill="none"/><circle cx="150" cy="${top-60}" r="11" fill="#d3112f"/><circle cx="146" cy="${top-64}" r="3" fill="#fff6"/>`}
+  if(n){if(B.t.has(3))for(let k=0;k<5;k++){h+=`<text x="${112+k*19}" y="${top-40-(k%2)*10}" font-size="16" fill="#ffd60a" text-anchor="middle">★</text>`}
+  if(B.t.has(4))for(let k=0;k<3;k++)h+=`<rect x="${122+k*24}" y="${top-52+(k%2)*6}" width="18" height="14" rx="6" fill="#fff" stroke="#f3c6d4" stroke-width="2"/>`;
+  if(B.t.has(5))h+=`<rect x="170" y="${top-110}" width="14" height="80" rx="3" fill="#e0b070" stroke="#8a5a22" transform="rotate(18 177 ${top-70})"/>`}
+  if(n){let q=3;const rn=()=>(q=(q*9301+49297)%233280)/233280;
+  if(B.t.has(6))for(let k=0;k<9;k++){const a=rn()*3.1,r=rn()*40;h+=`<polygon points="0,-6 6,5 -6,5" fill="#4a2a1a" transform="translate(${150-Math.cos(a)*r} ${top-8-Math.sin(a)*r*.8}) rotate(${k*40})"/>`}
+  if(B.t.has(7))for(let k=0;k<3;k++)h+=`<ellipse cx="${118+k*32}" cy="${top-52}" rx="8" ry="11" fill="${['#ff3b30','#34c759','#ffcc00'][k]}"/>`;
+  if(B.t.has(8))for(let k=0;k<26;k++){const a=rn()*3.1,r=rn()*44;h+=`<rect x="${150-Math.cos(a)*r}" y="${top-6-Math.sin(a)*r*.8}" width="8" height="2.5" rx="1" fill="#fff"/>`}
+  B.z.forEach(z=>{for(let k=0;k<45;k++){const a=rn()*3.1,r=rn()*52;h+=`<circle cx="${150-Math.cos(a)*r}" cy="${top-4-Math.sin(a)*r*.75}" r="1.4" fill="${SZ[z][1]}" stroke="#0003" stroke-width=".3"/>`}})}
+  $('bsvg').innerHTML=h;
+  $('bname').textContent=n?B.s.map(i=>F[i].w).join(' + ')+' forecast':'Pick a scoop to begin'}
+draw();
+var D=[{e:'☀️',m:[90,40,30]},{e:'🌧️',m:[55,75,85]},{e:'🌫️',m:[65,55,20]},{e:'⛈️',m:[40,70,60]},{e:'❄️',m:[60,95,45]},{e:'🌇',m:[85,60,35]},{e:'🔥',m:[50,30,40]},{e:'🌌',m:[70,95,35]},{e:'🌦️',m:[60,50,30]},{e:'🧊',m:[55,85,90]}];
+function meters(i){$('mt').innerHTML=['Sweet','Chill','Crunch'].map((l,k)=>`<div>${l}<s><u style="width:${D[i].m[k]}%"></u></s></div>`).join('')}
+meters(0);$('w1').textContent=D[0].e+' '+F[0].w;
+$('mqs').textContent=(F.map((f,i)=>D[i].e+' '+f.n+' '+f.t+'°').join('  ✦  ')+'  ✦  ').repeat(2);
+function confetti(){for(let k=0;k<50;k++){const d=document.createElement('div');d.style.cssText=`position:fixed;top:-10px;left:${Math.random()*100}vw;width:9px;height:14px;z-index:60;pointer-events:none;background:${F[k%6].s};transition:transform ${1.6+Math.random()}s ease-in,opacity 2.5s;transform:rotate(${Math.random()*360}deg)`;document.body.appendChild(d);requestAnimationFrame(()=>{d.style.transform=`translateY(${innerHeight+40}px) rotate(${Math.random()*900}deg)`;d.style.opacity=0});setTimeout(()=>d.remove(),3000)}}
+function sync(){[...$('bd').children].forEach((x,k)=>x.setAttribute('aria-pressed',B.d===k));[...$('bt').children].forEach((x,k)=>x.setAttribute('aria-pressed',B.t.has(k)));[...$('bz').children].forEach((x,k)=>x.setAttribute('aria-pressed',B.z.has(k)));[...$('by').children].forEach((x,k)=>x.setAttribute('aria-pressed',B.ty===k))}
+$('rnd').onclick=()=>{B.s=[...Array(1+Math.floor(Math.random()*3))].map(()=>Math.floor(Math.random()*6));B.d=Math.floor(Math.random()*4);B.t=new Set([...Array(9).keys()].filter(()=>Math.random()<.3));B.z=new Set([...Array(5).keys()].filter(()=>Math.random()<.25));B.ty=Math.floor(Math.random()*6);sync();draw()};
+$('ord').onclick=()=>{const r=$('rc'),n=B.s.length;r.style.display='block';if(!n){r.textContent='Add a scoop first!';return}const p=2+n*1.5+(B.d!==null?.5:0)+B.t.size*.4;r.innerHTML='<b>FORECAST SCOOPS</b><br>'+B.s.map(i=>F[i].n+' .. $1.50').join('<br>')+(B.d!==null?'<br>'+SY[B.d][0]+' drizzle .. $0.50':'')+[...B.t].map(i=>'<br>'+TP[i]+' .. $0.40').join('')+'<br>Cone .. $2.00<br><b>TOTAL $'+p.toFixed(2)+'</b><br>Outlook: '+B.s.map(i=>F[i].w).join(' / ');confetti()};
+const fx=$('fx'),X=fx.getContext('2d'),P=[];let fl=0;
+new ResizeObserver(()=>{fx.width=fx.clientWidth;fx.height=fx.clientHeight}).observe(fx);
+for(let k=0;k<110;k++)P.push({x:Math.random()*900,y:Math.random()*900,v:Math.random(),r:Math.random()});
+(function f(t){const w=fx.width,h=fx.height,c=F[cur];X.clearRect(0,0,w,h);X.fillStyle=X.strokeStyle=c.s;
+ P.forEach((p,k)=>{
+  if(cur==1||cur==3||cur==8||cur==9){X.globalAlpha=.5;X.lineWidth=1.5;X.beginPath();X.moveTo(p.x,p.y);X.lineTo(p.x-4,p.y+14);X.stroke();p.y+=10+p.v*10;p.x-=2}
+  else if(cur==4){X.globalAlpha=.85;X.beginPath();X.arc(p.x,p.y,2+p.r*3,0,7);X.fill();p.y+=1+p.v*2;p.x+=Math.sin(t/600+k)*.8}
+  else if(cur==2){X.globalAlpha=.08;X.beginPath();X.arc(p.x,p.y,30+p.r*60,0,7);X.fill();p.x+=.3+p.v*.5}
+  else if(cur==0||cur==6){X.globalAlpha=.55;X.beginPath();X.arc(p.x,p.y,2+p.r*4,0,7);X.fill();p.y-=.4+p.v;p.x+=Math.sin(t/500+k)*.4}
+  else{X.globalAlpha=.4+.4*Math.sin(t/300+k);X.beginPath();X.arc(p.x,p.y,1+p.r*2,0,7);X.fill();p.y-=.2}
+  if(p.y>h+20)p.y=-20;if(p.y<-20)p.y=h+20;if(p.x<-60)p.x=w+60;if(p.x>w+60)p.x=-60});
+ if(cur==3&&Math.random()<.008)fl=1;if(fl>0){X.globalAlpha=fl*.35;X.fillStyle='#fff';X.fillRect(0,0,w,h);fl-=.06}
+ requestAnimationFrame(f)})(0);
+const C={st:0,q:1,sz:1,mode:'Pickup',pay:'Card',name:'',ph:'',ad:'',id:0};
+function price(){return(TB[B.ty]+B.s.length*1.5+(B.d!==null?.5:0)+B.t.size*.4+B.z.size*.3)*C.sz*C.q}
+function sv(){if($('cn'))C.name=$('cn').value;if($('cp'))C.ph=$('cp').value;if($('ca'))C.ad=$('ca').value}
+function fmt(e){e.value=e.value.replace(/\D/g,'').replace(/(.{4})/g,'$1 ').trim()}
+function openCk(){if(!B.s.length){$('bname').textContent='Add a scoop first, then order!';return}C.st=0;$('ck').style.display='block';rck()}
+$('ord').onclick=openCk;
+function rck(){
+ const sub=price(),dl=C.mode=='Delivery'?1.5:0,tx=sub*.05,tot=sub+dl+tx;
+ let h=`<div class="ckh"><span>🍦 Forecast Scoops</span><button class="chip" onclick="$('ck').style.display='none'">✕ Close</button></div><div class="stp">${['Order','Details','Payment','Done'].map((s,i)=>`<span class="${i<=C.st?'on':''}">${i+1}. ${s}</span>`).join('')}</div><div class="ckb">`;
+ if(C.st==0)h+=`<h2>Your ${TY[B.ty].slice(3)}</h2><div class="ckrow"><svg viewBox="0 0 300 430" style="width:130px">${$('bsvg').innerHTML}</svg><div>${B.s.map(i=>`<div><b>${D[i].e} ${F[i].n}</b></div>`).join('')}<small>${(B.d!==null?[SY[B.d][0]+' drizzle']:[]).concat([...B.t].map(i=>TP[i]),[...B.z].map(i=>SZ[i][0]+' seasoning')).join(', ')||'No extras'}</small></div></div><div class="grp"><h3>Size</h3><div class="chips">${[['Small',.8],['Regular',1],['Large',1.3]].map(s=>`<button class="chip" aria-pressed="${C.sz==s[1]}" onclick="C.sz=${s[1]};rck()">${s[0]}</button>`).join('')}</div></div><div class="grp"><h3>Quantity</h3><div class="chips"><button class="chip" onclick="C.q=Math.max(1,C.q-1);rck()">−</button><b style="padding:8px">${C.q}</b><button class="chip" onclick="C.q=Math.min(9,C.q+1);rck()">+</button></div></div>`;
+ if(C.st==1)h+=`<h2>Your details</h2><label>Name<input id="cn" value="${C.name}" autocomplete="name"></label><label>Phone<input id="cp" value="${C.ph}" inputmode="tel"></label><div class="chips">${['Pickup','Delivery'].map(m=>`<button class="chip" aria-pressed="${C.mode==m}" onclick="sv();C.mode='${m}';rck()">${m}</button>`).join('')}</div>${C.mode=='Delivery'?`<label>Address<textarea id="ca" rows="3">${C.ad}</textarea></label>`:'<p>Collect at the Forecast Scoops counter in about 10 minutes.</p>'}`;
+ if(C.st==2)h+=`<h2>Payment</h2><p class="demo">Demo checkout: no real payment is taken. Please don't enter real card details.</p><div class="chips">${['Card','UPI','Pay at counter'].map(m=>`<button class="chip" aria-pressed="${C.pay==m}" onclick="C.pay='${m}';rck()">${m}</button>`).join('')}</div>${C.pay=='Card'?`<label>Card number<input placeholder="4242 4242 4242 4242" inputmode="numeric" maxlength="19" oninput="fmt(this)"></label><div class="two"><label>Expiry<input placeholder="MM/YY" maxlength="5"></label><label>CVC<input placeholder="123" maxlength="3" inputmode="numeric"></label></div>`:C.pay=='UPI'?'<label>UPI ID<input placeholder="name@bank"></label>':'<p>You will pay at the counter when you collect your cone.</p>'}`;
+ if(C.st==3)h+=`<h2>🎉 Order placed!</h2><p>Thanks${C.name?', '+C.name:''}! Order <b>#FS-${C.id}</b> is being scooped. ${C.mode=='Delivery'?'Arriving in about 25 minutes.':'Ready in about 10 minutes.'}</p><p>Total: <b>$${tot.toFixed(2)}</b> via ${C.pay} (demo)</p><button class="chip" aria-pressed="true" onclick="$('ck').style.display='none'">Build another cone</button><p>Questions? Call <a href="tel:+919043958064">+91 90439 58064</a>.</p>`;
+ if(C.st<3)h+=`<div class="sum">Subtotal $${sub.toFixed(2)}<br>${dl?'Delivery $1.50<br>':''}Tax (5%) $${tx.toFixed(2)}<br><b>Total $${tot.toFixed(2)}</b></div><div class="nav">${C.st?`<button class="chip" onclick="sv();C.st--;rck()">← Back</button>`:''}<button class="chip" id="nxb" aria-pressed="true" onclick="nx()">${C.st==2?'Pay $'+tot.toFixed(2):'Continue →'}</button></div>`;
+ $('ck').innerHTML=h+'</div>';$('ck').scrollTop=0}
+function nx(){sv();
+ if(C.st==1&&(!C.name.trim()||!C.ph.trim()||(C.mode=='Delivery'&&!C.ad.trim()))){$('ck').querySelector('.ckb').insertAdjacentHTML('afterbegin','<p class="demo">Please fill in every field.</p>');return}
+ if(C.st==2){$('nxb').textContent='Processing…';setTimeout(()=>{C.st=3;C.id=1000+Math.floor(Math.random()*9000);rck();confetti()},1400);return}
+ C.st++;rck()}
+var VT=0,TY=['🍦 Cone','🥤 Cup','🥣 Waffle bowl','🍡 Stick','🍪 Sandwich','🍨 Sundae'],TB=[2,2.2,2.8,1.5,2.6,3.5];
+chipRow($('by'),TY,i=>{B.ty=i;sync();draw()});$('by').children[0].setAttribute('aria-pressed',true);
+chipRow($('vt'),TY.slice(0,4),i=>{VT=i;[...$('vt').children].forEach((x,k)=>x.setAttribute('aria-pressed',k==i));makeCone(F[cur])});$('vt').children[0].setAttribute('aria-pressed',true);
+function buyNow(){if(!B.s.length){B.s=[cur];B.ty=VT}sync();draw();openCk()}
+const SHOP_WA='919043958064';
+const CMB_KEY='';
+function orderMsg(){const sz=C.sz==.8?'Small':C.sz==1.3?'Large':'Regular',sub=price(),tot=(sub*1.05+1.5).toFixed(2);
+ return ['🍦 NEW ORDER #FS-'+C.id,'','Item: '+C.q+' x '+sz+' '+TY[B.ty].slice(3),'Flavours: '+B.s.map(i=>F[i].n).join(', '),'Drizzle: '+(B.d!==null?SY[B.d][0]:'None'),'Toppings: '+([...B.t].map(i=>TP[i]).join(', ')||'None'),'Seasonings: '+([...B.z].map(i=>SZ[i][0]).join(', ')||'None'),'','Name: '+C.name,'Phone: '+C.ph,'Address: House no. '+C.hn+', '+C.str+(C.area?', '+C.area:'')+', '+C.city+' - '+C.pin,'','Payment: '+C.pay+(C.pay=='Cash on delivery'?' (collect $'+tot+')':' (demo)'),'Total: $'+tot].join('\n')}
+function autoNotify(){if(!CMB_KEY)return;try{new Image().src='https://api.callmebot.com/whatsapp.php?phone='+encodeURIComponent('+'+SHOP_WA)+'&text='+encodeURIComponent(orderMsg())+'&apikey='+encodeURIComponent(CMB_KEY)}catch(e){}}
+function orderWA(){const sz=C.sz==.8?'Small':C.sz==1.3?'Large':'Regular',sub=price(),tot=(sub*1.05+1.5).toFixed(2);
+ const L=['🍦 NEW ORDER #FS-'+C.id,'','Item: '+C.q+' x '+sz+' '+TY[B.ty].slice(3),'Flavours: '+B.s.map(i=>F[i].n).join(', '),'Drizzle: '+(B.d!==null?SY[B.d][0]:'None'),'Toppings: '+([...B.t].map(i=>TP[i]).join(', ')||'None'),'Seasonings: '+([...B.z].map(i=>SZ[i][0]).join(', ')||'None'),'','Name: '+C.name,'Phone: '+C.ph,'Address: House no. '+C.hn+', '+C.str+(C.area?', '+C.area:'')+', '+C.city+' - '+C.pin,'','Payment: '+C.pay+(C.pay=='Cash on delivery'?' (collect $'+tot+')':' (demo)'),'Total: $'+tot];
+ window.open('https://wa.me/'+SHOP_WA+'?text='+encodeURIComponent(L.join('\n')),'_blank','noopener')}
+function sendWA(){const n=$('wn').value.trim(),m=$('wm').value.trim();window.open('https://wa.me/919043958064?text='+encodeURIComponent('Hi Forecast Scoops, I am '+(n||'a customer')+'. '+m),'_blank','noopener')}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function itemHtml(){const sz=C.sz==.8?'Small':C.sz==1.3?'Large':'Regular',ex=(B.d!==null?[SY[B.d][0]+' drizzle']:[]).concat([...B.t].map(i=>TP[i]),[...B.z].map(i=>SZ[i][0]+' seasoning')).join(', ')||'No extras';return `<div class="ckrow"><svg viewBox="0 0 300 430" style="width:130px">${$('bsvg').innerHTML}</svg><div><b>${C.q} × ${sz} ${TY[B.ty].slice(3)}</b>${B.s.map(i=>`<div>${D[i].e} ${F[i].n}</div>`).join('')}<small>${ex}</small></div></div>`}
+function rck(){C.mode='Delivery';const sub=price(),dl=1.5,tx=sub*.05,tot=sub+dl+tx,cod=C.pay=='Cash on delivery';
+ let h=`<div class="ckh"><span>🍦 Forecast Scoops</span><button class="chip" onclick="$('ck').style.display='none'">✕ Close</button></div><div class="stp"><span class="${C.st<1?'on':''}">1. Your item &amp; pay</span><span class="${C.st>=1?'on':''}">2. On its way</span></div><div class="ckb">`;
+ if(C.st==0)h+=`<h2>This is your item</h2>${itemHtml()}<p class="dlv">🛵 We'll deliver it to your home quickly, usually within 25 minutes.</p><div class="grp"><h3>Size</h3><div class="chips">${[['Small',.8],['Regular',1],['Large',1.3]].map(s=>`<button class="chip" aria-pressed="${C.sz==s[1]}" onclick="sv();C.sz=${s[1]};rck()">${s[0]}</button>`).join('')}</div></div><div class="grp"><h3>Quantity</h3><div class="chips"><button class="chip" onclick="sv();C.q=Math.max(1,C.q-1);rck()">−</button><b style="padding:8px">${C.q}</b><button class="chip" onclick="sv();C.q=Math.min(9,C.q+1);rck()">+</button></div></div><label>Name<input id="cn" value="${esc(C.name)}" autocomplete="name"></label><label>Phone<input id="cp" value="${esc(C.ph)}" inputmode="tel"></label><label>Home address<textarea id="ca" rows="3">${esc(C.ad)}</textarea></label><div class="grp"><h3>Pay with</h3><div class="chips">${['Card','UPI','Cash on delivery'].map(m=>`<button class="chip" aria-pressed="${C.pay==m}" onclick="sv();C.pay='${m}';rck()">${m}</button>`).join('')}</div></div>${C.pay=='Card'?`<label>Card number<input placeholder="4242 4242 4242 4242" inputmode="numeric" maxlength="19" oninput="fmt(this)"></label><div class="two"><label>Expiry<input placeholder="MM/YY" maxlength="5"></label><label>CVC<input placeholder="123" maxlength="3" inputmode="numeric"></label></div>`:C.pay=='UPI'?'<label>UPI ID<input placeholder="name@bank"></label>':'<p>Pay in cash when your order arrives.</p>'}<p class="demo">Demo checkout: no real payment is taken. Please don't enter real card details.</p><div class="sum">Subtotal $${sub.toFixed(2)}<br>Home delivery $1.50<br>Tax (5%) $${tx.toFixed(2)}<br><b>Total $${tot.toFixed(2)}</b></div><div class="nav"><button class="chip" id="nxb" aria-pressed="true" onclick="nx()">${cod?'Place order':'Pay'} $${tot.toFixed(2)}</button></div>`;
+ else h+=`<h2>🎉 Order confirmed!</h2><p>This is your item${C.name?', '+esc(C.name):''}:</p>${itemHtml()}<p class="dlv">🛵 Order <b>#FS-${C.id}</b> is on its way and will be delivered to your home quickly, in about 25 minutes.</p><div class="sum">Deliver to: ${esc(C.ad)}<br>${cod?'Please pay $'+tot.toFixed(2)+' in cash on delivery':'Paid $'+tot.toFixed(2)+' via '+C.pay+' (demo)'}</div><p>Questions? Call <a href="tel:+919043958064">+91 90439 58064</a>.</p><button class="chip" aria-pressed="true" onclick="$('ck').style.display='none'">Build another cone</button>`;
+ $('ck').innerHTML=h+'</div>';$('ck').scrollTop=0}
+function nx(){sv();if(!C.name.trim()||!C.ph.trim()||!C.ad.trim()){if(!$('er'))$('ck').querySelector('.ckb').insertAdjacentHTML('afterbegin','<p class="demo" id="er">Please add your name, phone and home address so we can deliver.</p>');return}
+ $('nxb').textContent='Processing…';setTimeout(()=>{C.st=1;C.id=1000+Math.floor(Math.random()*9000);rck();confetti()},1400)}
+function sv(){[['cn','name'],['cp','ph'],['ch','hn'],['cs','str'],['ca2','area'],['ci','city'],['cz','pin']].forEach(([i,k])=>{if($(i))C[k]=$(i).value})}
+function sel(){const sz=C.sz==.8?'Small':C.sz==1.3?'Large':'Regular',L=a=>a.length?a.join(', '):'None';return `<div class="sel"><div>Style<b>${TY[B.ty]}</b></div><div>Flavours<b>${B.s.map(i=>F[i].n).join(', ')}</b></div><div>Drizzle<b>${B.d!==null?SY[B.d][0]:'None'}</b></div><div>Toppings<b>${L([...B.t].map(i=>TP[i]))}</b></div><div>Seasonings<b>${L([...B.z].map(i=>SZ[i][0]))}</b></div><div>Size<b>${sz}</b></div><div>Quantity<b>${C.q}</b></div></div>`}
+function rck(){['hn','str','area','city','pin'].forEach(k=>C[k]=C[k]||'');C.mode='Delivery';
+ const sub=price(),dl=1.5,tx=sub*.05,tot=sub+dl+tx,cod=C.pay=='Cash on delivery',T='$'+tot.toFixed(2);
+ const ad=esc('House no. '+C.hn+', '+C.str+(C.area?', '+C.area:'')+', '+C.city+' - '+C.pin);
+ const sm=`<div class="sum">Subtotal $${sub.toFixed(2)}<br>Home delivery $1.50<br>Tax (5%) $${tx.toFixed(2)}<br><b>Total ${T}</b></div>`;
+ let h=`<div class="ckh"><span>🍦 Forecast Scoops</span><button class="chip" onclick="$('ck').style.display='none'">✕ Close</button></div><div class="stp">${['Selection &amp; address','Payment','On its way'].map((s,i)=>`<span class="${i<=C.st?'on':''}">${i+1}. ${s}</span>`).join('')}</div><div class="ckb">`;
+ if(C.st==0)h+=`<h2>Your selection</h2><div class="ckrow"><svg viewBox="0 0 300 430" style="width:120px">${$('bsvg').innerHTML}</svg>${sel()}</div><div class="chips">${[['Small',.8],['Regular',1],['Large',1.3]].map(s=>`<button class="chip" aria-pressed="${C.sz==s[1]}" onclick="sv();C.sz=${s[1]};rck()">${s[0]}</button>`).join('')}<button class="chip" onclick="sv();C.q=Math.max(1,C.q-1);rck()">−</button><b style="padding:8px">${C.q}</b><button class="chip" onclick="sv();C.q=Math.min(9,C.q+1);rck()">+</button></div><h3>Delivery details</h3><label>Full name<input id="cn" value="${esc(C.name)}" autocomplete="name"></label><label>Phone number<input id="cp" value="${esc(C.ph)}" inputmode="tel" autocomplete="tel"></label><div class="two"><label>House no.<input id="ch" value="${esc(C.hn)}"></label><label>Street<input id="cs" value="${esc(C.str)}"></label></div><label>Area / landmark (optional)<input id="ca2" value="${esc(C.area)}"></label><div class="two"><label>City<input id="ci" value="${esc(C.city)}"></label><label>PIN code<input id="cz" value="${esc(C.pin)}" inputmode="numeric" maxlength="6"></label></div><p class="dlv">🛵 We'll deliver it to your home quickly, usually within 25 minutes.</p>${sm}<div class="nav"><button class="chip" id="nxb" aria-pressed="true" onclick="nx()">Continue to payment →</button></div>`;
+ else if(C.st==1)h+=`<h2>Payment</h2>${itemHtml()}<div class="sum"><b>Deliver to</b><br>${esc(C.name)} · ${esc(C.ph)}<br>${ad}<br><button class="chip" style="margin-top:8px" onclick="C.st=0;rck()">Edit details</button></div><h3>How would you like to pay?</h3>${[['Cash on delivery','💵','Pay in cash when it arrives'],['Card','💳','Credit or debit card'],['UPI','📲','Pay with your UPI ID']].map(m=>`<button class="pc" aria-pressed="${C.pay==m[0]}" onclick="C.pay='${m[0]}';rck()"><span style="font-size:28px">${m[1]}</span><span>${m[0]}<small>${m[2]}</small></span></button>`).join('')}${C.pay=='Card'?`<label>Name on card<input autocomplete="cc-name"></label><label>Card number<input id="cc" placeholder="4242 4242 4242 4242" inputmode="numeric" maxlength="19" oninput="fmt(this)"></label><div class="two"><label>Expiry<input id="ce" placeholder="MM/YY" maxlength="5"></label><label>CVC<input id="cv" placeholder="123" maxlength="3" inputmode="numeric"></label></div>`:C.pay=='UPI'?'<label>UPI ID<input id="cu" placeholder="name@bank"></label>':`<p class="dlv">Please keep ${T} ready for the delivery partner.</p>`}<p class="demo">Demo checkout: no real payment is taken. Please don't enter real card details.</p>${sm}<div class="nav"><button class="chip" onclick="C.st=0;rck()">← Back</button><button class="chip" id="nxb" aria-pressed="true" onclick="nx()">${cod?'Proceed · pay '+T+' on delivery':'Proceed to pay '+T}</button></div>`;
+ else h+=`<h2>🛵 Your parcel is on the way!</h2><div class="road" aria-hidden="true"><span class="scoot">🛵</span></div><p class="dlv">Order <b>#FS-${C.id}</b> has left the shop and will reach your home quickly, in about 25 minutes.</p><ul class="trk"><li class="ok"><i>✓</i>Order placed</li><li class="ok"><i>✓</i>${cod?'Cash on delivery confirmed':'Payment received (demo)'}</li><li class="ok"><i>✓</i>Freshly scooped &amp; packed</li><li class="now"><i>🛵</i>Out for delivery</li><li><i>🏠</i>Arrives at your door</li></ul>${itemHtml()}<div class="sum"><b>Delivering to</b><br>${esc(C.name)} · ${esc(C.ph)}<br>${ad}<br><br>${cod?'Please pay '+T+' in cash on delivery':'Paid '+T+' via '+C.pay+' (demo)'}</div><div class="sum" style="font-size:17px"><b>💬 One more step:</b> tap the button below to send your order details to our WhatsApp so we can start scooping.<br><button class="chip" aria-pressed="true" style="font-size:18px;padding:14px 18px;margin-top:10px" onclick="orderWA()">💬 Send my order on WhatsApp</button></div><p>Need help? Call <a href="tel:+919043958064">+91 90439 58064</a></p><button class="chip" aria-pressed="true" onclick="$('ck').style.display='none'">Build another cone</button>`;
+ $('ck').innerHTML=h+'</div>';$('ck').scrollTop=0}
+function nx(){sv();const er=m=>{if(!$('er'))$('ck').querySelector('.ckb').insertAdjacentHTML('afterbegin','<p class="demo" id="er">'+m+'</p>');$('ck').scrollTop=0};
+ if(C.st==0){if(!C.name.trim()||!C.hn.trim()||!C.str.trim()||!C.city.trim())return er('Please fill in your name, house no., street and city.');if(C.ph.replace(/\D/g,'').length<10)return er('Please enter a valid 10-digit phone number.');if(!/^\d{6}$/.test(C.pin.trim()))return er('Please enter a 6-digit PIN code.');C.st=1;rck();return}
+ if(C.st==1){if(C.pay=='Card'&&($('cc').value.length<19||!$('ce').value||!$('cv').value))return er('Please complete the card details (demo: any numbers).');if(C.pay=='UPI'&&$('cu').value.indexOf('@')<1)return er('Please enter a valid UPI ID like name@bank.');
+  $('nxb').textContent='Processing…';setTimeout(()=>{C.st=2;C.id=1000+Math.floor(Math.random()*9000);autoNotify();rck();confetti()},1600)}}
+function baseSvg(){const t=B.ty;
+ if(t==1)return '<path d="M80 238 L220 238 L200 400 L100 400 Z" fill="#ff5a7a"/><path d="M118 238 L126 400 L140 400 L134 238 Z M166 238 L170 400 L184 400 L182 238 Z" fill="#fff" opacity=".5"/><rect x="74" y="230" width="152" height="12" rx="6" fill="#fff"/>';
+ if(t==2)return '<path d="M68 240 Q68 410 150 410 Q232 410 232 240 Z" fill="#d9a05b"/><path d="M82 285 H218 M92 330 H208 M112 372 H188 M115 240 V400 M150 240 V410 M185 240 V400" stroke="#8a5a22" stroke-width="2" opacity=".5"/>';
+ if(t==3)return '<rect x="142" y="330" width="16" height="85" rx="7" fill="#e0b070" stroke="#8a5a22"/>';
+ if(t==4)return '<rect x="80" y="300" width="140" height="36" rx="14" fill="#6b3f26"/><circle cx="110" cy="318" r="3" fill="#2a1a12"/><circle cx="150" cy="322" r="3" fill="#2a1a12"/><circle cx="190" cy="316" r="3" fill="#2a1a12"/>';
+ return '<path d="M55 205 Q55 330 150 330 Q245 330 245 205 Z" fill="#bfe3ff" opacity=".55" stroke="#7aa9d4" stroke-width="3"/><rect x="143" y="328" width="14" height="60" fill="#bfe3ff" stroke="#7aa9d4"/><ellipse cx="150" cy="395" rx="58" ry="12" fill="#bfe3ff" stroke="#7aa9d4" stroke-width="3"/>'}
+draw();
+</script>
+</body>
+</html>
