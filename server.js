@@ -14,6 +14,8 @@ const PORT = +process.env.PORT || 3000;
 const ADMIN = process.env.ADMIN_PASSWORD || '';              // required to open /admin
 const OWNER = (process.env.OWNER_PHONE || '919043958064').replace(/\D/g, '');
 const CMB = process.env.CALLMEBOT_KEY || '';                 // CallMeBot API key (stays secret on the server)
+const TG_TOKEN = process.env.TELEGRAM_BOT_TOKEN || '', TG_CHAT = process.env.TELEGRAM_CHAT_ID || '';   // free Telegram alerts
+const TG_API = process.env.TELEGRAM_API || 'https://api.telegram.org';
 const ORIGIN = process.env.ALLOWED_ORIGIN || '';             // only needed if the website is hosted elsewhere (e.g. GitHub Pages)
 const DATA = process.env.DATA_DIR || path.join(__dirname, 'data');
 const PUBLIC = path.join(__dirname, 'public');
@@ -87,6 +89,17 @@ async function notify(o) {
   } catch (e) { console.error('[notify] WhatsApp error:', e.message); }
 }
 
+async function notifyTelegram(o) {
+  if (!TG_TOKEN || !TG_CHAT) return;
+  try {
+    const r = await fetch(TG_API + '/bot' + TG_TOKEN + '/sendMessage', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ chat_id: TG_CHAT, text: waText(o) }), signal: AbortSignal.timeout(10000)
+    });
+    if (!r.ok) console.error('[notify] Telegram failed', r.status);
+  } catch (e) { console.error('[notify] Telegram error:', e.message); }
+}
+
 // Helpers
 const cors = req => {
   const o = req.headers.origin;
@@ -140,7 +153,7 @@ http.createServer(async (req, res) => {
       if (limited(ip)) return send(req, res, 429, { error: 'Too many orders. Please try again later.' });
       const r = build(await readBody(req));
       if (r.err) return send(req, res, 400, { error: r.err });
-      orders.push(r.o); save(); notify(r.o);
+      orders.push(r.o); save(); notify(r.o); notifyTelegram(r.o);
       return send(req, res, 201, { id: r.o.id, total: r.o.total });
     }
     // Customer checks status (needs the order number and last 4 digits of their phone)
