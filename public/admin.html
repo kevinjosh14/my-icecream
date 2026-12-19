@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Orders · Forecast Scoops</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<style>
+body{font:16px/1.5 system-ui,sans-serif;margin:0;background:#fff8e8;color:#111;padding:16px;max-width:720px;margin-inline:auto}
+h1{margin:0 0 12px}
+.o{background:#fff;border:2px solid #111;border-radius:14px;padding:14px;margin:12px 0}
+.o b{font-size:18px}.st{display:inline-block;padding:2px 10px;border-radius:99px;background:#111;color:#fff;font-size:13px;margin-left:6px}
+.o div{margin:3px 0}
+button,a.b{font:600 15px system-ui,sans-serif;padding:8px 12px;border:2px solid #111;border-radius:99px;background:#fff;cursor:pointer;margin:6px 6px 0 0;color:#111;text-decoration:none;display:inline-block}
+button.on{background:#111;color:#fff}
+input{font:16px system-ui,sans-serif;padding:10px;border:2px solid #111;border-radius:10px}
+#err{color:#b00020;font-weight:600}
+</style>
+</head>
+<body>
+<h1>🍦 Orders</h1>
+<div id="login"><input id="pw" type="password" placeholder="Admin password" autocomplete="current-password"> <button onclick="go()">Open</button><p id="err"></p></div>
+<div id="list"></div>
+<script>
+let K = sessionStorage.getItem('k') || '';
+const $ = id => document.getElementById(id);
+const LB = {new:'New', preparing:'Scooping', out:'Out for delivery', delivered:'Delivered', cancelled:'Cancelled'};
+const el = (t, c, x) => { const e = document.createElement(t); if (c) e.className = c; if (x !== undefined) e.textContent = x; return e; };
+async function api(p, o = {}) {
+  const r = await fetch(p, {...o, headers: {'Authorization': 'Bearer ' + K, 'Content-Type': 'application/json'}});
+  if (r.status === 401) { sessionStorage.removeItem('k'); K = ''; $('login').style.display = 'block'; throw new Error('auth'); }
+  return r.json();
+}
+function go() { K = $('pw').value; sessionStorage.setItem('k', K); load(); }
+async function load() {
+  if (!K) { $('login').style.display = 'block'; return; }
+  try { const L = await api('/api/orders'); $('login').style.display = 'none'; $('err').textContent = ''; render(L); }
+  catch (e) { $('err').textContent = 'Wrong password, or the server has no ADMIN_PASSWORD set.'; }
+}
+async function setStatus(id, s) { await api('/api/orders/' + id, {method: 'PATCH', body: JSON.stringify({status: s})}); load(); }
+function render(L) {
+  const box = $('list'); box.textContent = '';
+  if (!L.length) { box.append(el('p', '', 'No orders yet.')); return; }
+  L.forEach(o => {
+    const a = o.address, i = o.item, d = el('div', 'o');
+    const h = el('div'); h.append(el('b', '', '#FS-' + o.id + ' · $' + o.total.toFixed(2)), el('span', 'st', LB[o.status] || o.status)); d.append(h);
+    [['When', new Date(o.created).toLocaleString()],
+     ['Customer', o.name + ' · ' + o.phone],
+     ['Address', 'House no. ' + a.hn + ', ' + a.str + (a.area ? ', ' + a.area : '') + ', ' + a.city + ' - ' + a.pin],
+     ['Item', i.qty + ' x ' + i.size + ' ' + i.style],
+     ['Flavours', i.flavours.join(', ')],
+     ['Extras', ['Drizzle: ' + i.drizzle, 'Toppings: ' + (i.toppings.join(', ') || 'None'), 'Seasonings: ' + (i.seasonings.join(', ') || 'None')].join(' | ')],
+     ['Payment', o.pay + (o.pay === 'Cash on delivery' ? ' (collect cash)' : ' (not verified)')]
+    ].forEach(r => d.append(el('div', '', r[0] + ': ' + r[1])));
+    Object.keys(LB).forEach(s => { const b = el('button', o.status === s ? 'on' : '', LB[s]); b.onclick = () => setStatus(o.id, s); d.append(b); });
+    const digits = o.phone.replace(/\D/g, ''), wa = digits.length === 10 ? '91' + digits : digits;
+    const c = el('a', 'b', '📞 Call'); c.href = 'tel:' + o.phone; d.append(c);
+    const w = el('a', 'b', '💬 WhatsApp'); w.href = 'https://wa.me/' + wa; w.target = '_blank'; w.rel = 'noopener'; d.append(w);
+    box.append(d);
+  });
+}
+load(); setInterval(() => { if (K) load(); }, 20000);
+</script>
+</body>
+</html>
